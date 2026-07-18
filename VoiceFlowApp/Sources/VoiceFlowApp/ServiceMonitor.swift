@@ -73,9 +73,9 @@ final class ServiceMonitor: ObservableObject {
         }
         parakeet = p
 
-        // llama-server (Bonsai) — pgrep by binary path
+        // llama-server — identify either the shipped model or a development build.
         var l = llamaServer
-        if let pid = pgrep("llama-server.*Bonsai") ?? pgrep("PrismML-llama.cpp/build/bin/llama-server") {
+        if let pid = pgrep("llama-server.*Qwen3\\.5-2B-Q4_K_M") ?? pgrep("PrismML-llama.cpp/build/bin/llama-server") {
             l.pid = pid
             (l.rssBytes, l.startedAt) = procStats(pid)
             l.requestCount = countLogLines("/tmp/llama_server_bonsai.log", needle: "POST /v1")

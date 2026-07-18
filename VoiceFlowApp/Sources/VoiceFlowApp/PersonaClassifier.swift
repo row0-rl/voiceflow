@@ -53,7 +53,7 @@ final class PersonaClassifier {
     private func classify(userBlock: String, kind: String) async -> Classification? {
         let env = ProcessInfo.processInfo.environment
         let endpoint = env["VOICEFLOW_LLM_SERVER_ENDPOINT"] ?? "http://127.0.0.1:8080"
-        let model = env["VOICEFLOW_LLM_SERVER_MODEL"] ?? "default"
+        let model = env["VOICEFLOW_LLM_SERVER_MODEL"] ?? "Qwen3.5-2B-Q4_K_M.gguf"
 
         let personaCatalog = PersonaManager.shared.personas
             .map { p in

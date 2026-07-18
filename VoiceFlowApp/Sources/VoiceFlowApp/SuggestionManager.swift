@@ -244,7 +244,7 @@ final class SuggestionManager: ObservableObject {
             ])
         }
         let body: [String: Any] = [
-            "model": "default",
+            "model": "Qwen3.5-2B-Q4_K_M.gguf",
             "messages": [
                 ["role": "system", "content": "You output ONLY valid JSON arrays. No markdown. No prose. No code fences."],
                 ["role": "user", "content": prompt],

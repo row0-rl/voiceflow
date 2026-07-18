@@ -1,11 +1,8 @@
 import Foundation
 
-/// Manages the lifecycle of a local llama-server (PrismML fork) serving Bonsai-8B.
+/// Manages the lifecycle of a local llama-server serving Qwen3.5 2B.
 /// Spawns on app launch with VoiceFlow's chosen flags, monitors liveness, restarts
 /// if it dies, and shuts down cleanly on app termination.
-///
-/// We need PrismML's fork specifically — Bonsai-8B uses Q1_0 quantization (ggml type
-/// 41) which upstream llama.cpp doesn't yet support.
 ///
 /// Context size is set to 16384 (vs the previous default of 4096) to comfortably
 /// fit base prompt + persona + transcript + headroom for a few hundred output
@@ -87,7 +84,7 @@ final class LlamaServerManager: ObservableObject {
         }
 
         guard FileManager.default.fileExists(atPath: bonsaiPath.path) else {
-            lastError = "Bonsai GGUF not found at \(bonsaiPath.path). Run Setup first."
+            lastError = "Qwen3.5 GGUF not found at \(bonsaiPath.path). Run Setup first."
             state = .crashed(lastError!)
             return
         }
