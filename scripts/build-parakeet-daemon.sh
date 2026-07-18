@@ -35,9 +35,11 @@ PIN_HF_XET="hf_xet"
 
 PYTHON_BIN="${VOICEFLOW_PARAKEET_PYTHON:-python3.13}"
 
-# Compute cache key from script SHA + pinned versions.
+# Compute cache key from daemon/build script SHAs + pinned versions. Including
+# this build script ensures packaging-rule changes invalidate the frozen bundle.
 SCRIPT_SHA=$(shasum -a 256 "$DAEMON_SCRIPT" | awk '{print $1}')
-CURRENT_KEY="$SCRIPT_SHA|pyinstaller=$PIN_PYINSTALLER|parakeet-mlx=$PIN_PARAKEET_MLX|hf_xet=$PIN_HF_XET"
+BUILD_SCRIPT_SHA=$(shasum -a 256 "${BASH_SOURCE[0]}" | awk '{print $1}')
+CURRENT_KEY="$SCRIPT_SHA|build=$BUILD_SCRIPT_SHA|pyinstaller=$PIN_PYINSTALLER|parakeet-mlx=$PIN_PARAKEET_MLX|hf_xet=$PIN_HF_XET"
 
 CACHED_KEY=""
 if [ -f "$CACHE_KEY_FILE" ]; then
@@ -85,6 +87,8 @@ pyinstaller \
     --collect-all mlx \
     --collect-all parakeet_mlx \
     --collect-all hf_xet \
+    --hidden-import scipy._external.array_api_compat.numpy.fft \
+    --hidden-import scipy._external.array_api_compat.numpy.linalg \
     --distpath "$DIST_DIR" \
     --workpath "$WORK_DIR" \
     --specpath "$CACHE_DIR" \
