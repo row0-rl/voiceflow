@@ -118,10 +118,10 @@ final class SetupHelper: ObservableObject {
 
     // MARK: - Paths
 
-    static let bonsaiFilename = "Bonsai-8B-Q1_0.gguf"
-    static let bonsaiURL = URL(string: "https://huggingface.co/prism-ml/Bonsai-8B-gguf/resolve/main/Bonsai-8B-Q1_0.gguf")!
+    static let bonsaiFilename = "Qwen3.5-2B-Q4_K_M.gguf"
+    static let bonsaiURL = URL(string: "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-Q4_K_M.gguf")!
     /// Approximate size used purely for the UI rundown.
-    static let bonsaiApproxBytes: Int64 = 1_152_000_000  // ~1.1 GB
+    static let bonsaiApproxBytes: Int64 = 1_280_835_840  // ~1.28 GB
     /// Approximate Parakeet bf16 weight size on Hugging Face cache.
     static let parakeetApproxBytes: Int64 = 1_200_000_000  // ~1.2 GB
     static var totalApproxBytes: Int64 { bonsaiApproxBytes + parakeetApproxBytes }

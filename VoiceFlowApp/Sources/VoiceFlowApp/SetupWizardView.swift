@@ -436,11 +436,11 @@ struct ModelDownloadStepView: View {
                     icon: "brain",
                     title: "Language model",
                     detail: "Formats and punctuates your dictation on-device",
-                    size: "~1.1 GB",
+                    size: "~1.3 GB",
                     installed: setup.bonsaiInstalled
                 )
                 Divider()
-                Text("Total: about 2.3 GB. One-time download. Everything stays on your machine.")
+                Text("Total: about 2.5 GB. One-time download. Everything stays on your machine.")
                     .font(.caption)
                     .foregroundColor(.secondary)
             }

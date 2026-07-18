@@ -2255,7 +2255,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             ("VOICEFLOW_STT_ENGINE", "qwen3_asr"),
             ("VOICEFLOW_LLM_BACKEND", "openai_server"),
             ("VOICEFLOW_LLM_SERVER_ENDPOINT", "http://127.0.0.1:8080"),
-            ("VOICEFLOW_LLM_SERVER_MODEL", "default"),
+            ("VOICEFLOW_LLM_SERVER_MODEL", "Qwen3.5-2B-Q4_K_M.gguf"),
         ]
         for (key, value) in defaults {
             // setenv(_, _, 0) only writes if the variable is unset.
@@ -2573,7 +2573,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         )
         let ms = Date().timeIntervalSince(start) * 1000
-        NSLog("[VoiceFlow] Bonsai pre-warm: %.0fms (model resident in Metal, persona prefix cached)", ms)
+        NSLog("[VoiceFlow] Qwen3.5 pre-warm: %.0fms (model resident in Metal, persona prefix cached)", ms)
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -3457,7 +3457,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         liveFormatCancellation = cancellation
         let ctx = liveFormatContext
 
-        NSLog("[LiveFormat] Bonsai REQUEST snapshot=%d chars '%@' ctxLen=%d (stable=%d chars)",
+        NSLog("[LiveFormat] Qwen3.5 REQUEST snapshot=%d chars '%@' ctxLen=%d (stable=%d chars)",
               snapshot.count, snapshot.prefix(80) as CVarArg,
               ctx.count, stableText.count)
 
@@ -3481,7 +3481,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let elapsed = Date().timeIntervalSince(chunkStart) * 1000
             await MainActor.run {
                 guard let self = self else { return }
-                NSLog("[LiveFormat] Bonsai RESPONSE tokens=%d elapsed=%.0fms tentative='%@'",
+                NSLog("[LiveFormat] Qwen3.5 RESPONSE tokens=%d elapsed=%.0fms tentative='%@'",
                       tokenCount, elapsed,
                       self.tentativeText.prefix(120) as CVarArg)
                 // Atomic swap: only promote tentative→stable if we got
@@ -3517,7 +3517,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard !ctx.isEmpty else { return }
         let bridge = voiceFlow
         let cancellation = LLMStreamCancellation()
-        NSLog("[LiveFormat] pre-warming Bonsai cache (ctxLen=%d)", ctx.count)
+        NSLog("[LiveFormat] pre-warming Qwen3.5 cache (ctxLen=%d)", ctx.count)
         let start = Date()
         Task {
             _ = await bridge.formatTextStreaming(
@@ -5006,7 +5006,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         """
 
         let body: [String: Any] = [
-            "model": "default",
+            "model": "Qwen3.5-2B-Q4_K_M.gguf",
             "messages": [
                 ["role": "system", "content": systemPrompt],
                 ["role": "user", "content": userMessage],
@@ -9365,7 +9365,7 @@ struct ModelSettingsView: View {
                         icon: "brain",
                         title: "Language model",
                         subtitle: "Formats and punctuates your dictation on-device",
-                        size: fileSizeText(SetupHelper.bonsaiPath, fallback: "~1.1 GB"),
+                        size: fileSizeText(SetupHelper.bonsaiPath, fallback: "~1.3 GB"),
                         installed: setup.bonsaiInstalled,
                         location: SetupHelper.bonsaiPath.path
                     )
