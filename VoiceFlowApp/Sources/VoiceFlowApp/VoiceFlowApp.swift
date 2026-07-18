@@ -3971,7 +3971,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                         pasteboard.setString(spacedText, forType: .string)
 
                         await MainActor.run { hideOverlay() }
-                        try? await Task.sleep(nanoseconds: 100_000_000)
                         await MainActor.run {
                             simulatePaste()
                         }
@@ -4152,7 +4151,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 pasteboard.setString(spacedText, forType: .string)
 
                 await MainActor.run { hideOverlay() }
-                try? await Task.sleep(nanoseconds: 100_000_000)
                 await MainActor.run { simulatePaste() }
 
                 showNotification(
@@ -4226,7 +4224,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 pasteboard.setString(spacedText, forType: .string)
 
                 await MainActor.run { hideOverlay() }
-                try? await Task.sleep(nanoseconds: 100_000_000)
                 await MainActor.run {
                     simulatePaste()
                 }
@@ -4498,9 +4495,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 await MainActor.run {
                     hideOverlay()
                 }
-
-                // Wait for clipboard and UI to settle
-                try? await Task.sleep(nanoseconds: 100_000_000)  // 100ms
 
                 // Auto-paste with Cmd+V
                 await MainActor.run {
