@@ -861,6 +861,7 @@ fn parse_stt_model(name: &str) -> Option<(SttEngine, Option<WhisperModel>, Optio
 /// Parse LLM model from string
 fn parse_llm_model(name: &str) -> Option<LlmModel> {
     match name.to_lowercase().replace("-", "_").as_str() {
+        "ministral_3_3b" | "ministral3_3b" => Some(LlmModel::Ministral3_3B),
         "qwen3.5_0_8b" | "qwen3.5_0.8b" => Some(LlmModel::Qwen3_5_0_8B),
         "qwen3.5_2b" => Some(LlmModel::Qwen3_5_2B),
         "qwen3.5_4b" => Some(LlmModel::Qwen3_5_4B),
@@ -906,7 +907,7 @@ pub async fn run(
         if let Some(llm) = parse_llm_model(llm_name) {
             config.llm_model = llm;
         } else {
-            anyhow::bail!("Unknown LLM model: {}. Valid options: qwen3.5-0.8b, qwen3.5-2b, qwen3.5-4b, gemma4-e2b, gemma4-e4b", llm_name);
+            anyhow::bail!("Unknown LLM model: {}. Valid options: ministral-3-3b, qwen3.5-0.8b, qwen3.5-2b, qwen3.5-4b, gemma4-e2b, gemma4-e4b", llm_name);
         }
     }
 

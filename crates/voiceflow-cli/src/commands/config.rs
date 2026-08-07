@@ -86,12 +86,13 @@ pub fn set_model(config: &mut Config, model: &str) -> Result<()> {
     // Normalize model name for matching
     let normalized = model.to_lowercase();
     let llm_model = match normalized.as_str() {
+        "ministral3_3b" | "ministral-3-3b" => LlmModel::Ministral3_3B,
         "qwen3.5_0_8b" | "qwen3.5_0.8b" | "qwen3.5-0.8b" => LlmModel::Qwen3_5_0_8B,
         "qwen3.5_2b" | "qwen3.5-2b" => LlmModel::Qwen3_5_2B,
         "qwen3.5_4b" | "qwen3.5-4b" => LlmModel::Qwen3_5_4B,
         _ => {
             term.write_line(&format!(
-                "{} Unknown model '{}'. Available: qwen3.5-0.8b, qwen3.5-2b, qwen3.5-4b",
+                "{} Unknown model '{}'. Available: ministral-3-3b, qwen3.5-0.8b, qwen3.5-2b, qwen3.5-4b",
                 style("✗").red(),
                 model
             ))?;

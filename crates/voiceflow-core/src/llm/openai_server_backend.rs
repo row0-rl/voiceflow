@@ -56,6 +56,35 @@ impl OpenAIServerBackend {
         )
     }
 
+    /// Ministral relies on the chat template embedded in its GGUF. The generic
+    /// formatting path still hands back a Qwen-formatted string, so unwrap that
+    /// string into messages and let llama-server apply Ministral's own template.
+    fn uses_native_chat_template(&self) -> bool {
+        self.server.model.to_ascii_lowercase().contains("ministral")
+    }
+
+    fn native_chat_body(
+        &self,
+        prompt: &str,
+        max_tokens: u32,
+        temperature: f32,
+        top_p: f32,
+        stream: bool,
+    ) -> Option<Value> {
+        let (system, user) = split_qwen_formatted_prompt(prompt)?;
+        let messages = json!([
+            { "role": "system", "content": system },
+            { "role": "user", "content": user }
+        ]);
+        Some(self.build_chat_body(
+            messages,
+            max_tokens,
+            temperature,
+            top_p,
+            stream,
+        ))
+    }
+
     /// Build a /v1/completions body. VoiceFlow's prompt module produces a fully-baked
     /// chat-template string (Qwen `<|im_start|>` markers), so we want raw text in,
     /// raw text out — using /v1/completions avoids double-wrapping by the server.
@@ -228,6 +257,16 @@ impl LlmBackendTrait for OpenAIServerBackend {
         temperature: f32,
         top_p: f32,
     ) -> Result<String> {
+        if self.uses_native_chat_template() {
+            if let Some(body) =
+                self.native_chat_body(prompt, max_tokens, temperature, top_p, false)
+            {
+                let resp = self.post_request(&self.chat_url(), body)?;
+                return Self::parse_chat_response(resp)
+                    .map(|raw| strip_thinking_prefix(&raw).to_string());
+            }
+            tracing::warn!("Could not split formatted prompt; falling back to raw completion");
+        }
         let body = self.build_completion_body(prompt, max_tokens, temperature, top_p, false);
         let resp = self.post_request(&self.completions_url(), body)?;
         Self::parse_completion_response(resp)
@@ -241,6 +280,15 @@ impl LlmBackendTrait for OpenAIServerBackend {
         top_p: f32,
         on_token: TokenCallback<'_>,
     ) -> Result<String> {
+        if self.uses_native_chat_template() {
+            if let Some(body) =
+                self.native_chat_body(prompt, max_tokens, temperature, top_p, true)
+            {
+                let resp = self.post_request(&self.chat_url(), body)?;
+                return Self::read_sse_stream(resp, on_token);
+            }
+            tracing::warn!("Could not split formatted prompt; falling back to raw completion");
+        }
         let body = self.build_completion_body(prompt, max_tokens, temperature, top_p, true);
         let resp = self.post_request(&self.completions_url(), body)?;
         Self::read_sse_stream(resp, on_token)
@@ -365,6 +413,22 @@ fn build_vision_messages(prompt: &str, image: &[u8]) -> Value {
     }])
 }
 
+fn split_qwen_formatted_prompt(prompt: &str) -> Option<(&str, &str)> {
+    const SYSTEM_START: &str = "<|im_start|>system\n";
+    const USER_ONLY_START: &str = "<|im_start|>user\n";
+    const USER_START: &str = "<|im_end|>\n<|im_start|>user\n";
+    const ASSISTANT_START: &str = "<|im_end|>\n<|im_start|>assistant";
+
+    if let Some(rest) = prompt.strip_prefix(SYSTEM_START) {
+        let (system, rest) = rest.split_once(USER_START)?;
+        let (user, _) = rest.split_once(ASSISTANT_START)?;
+        return Some((system, user));
+    }
+    let rest = prompt.strip_prefix(USER_ONLY_START)?;
+    let (user, _) = rest.split_once(ASSISTANT_START)?;
+    Some(("", user))
+}
+
 /// Strip a leading `<think>...</think>` block (or `</think>` alone if llama-server
 /// pre-filled an empty thinking turn) from raw model output. Returns the rest
 /// trimmed of leading whitespace.
@@ -392,5 +456,33 @@ fn sniff_image_mime(image: &[u8]) -> &'static str {
         "image/webp"
     } else {
         "application/octet-stream"
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::split_qwen_formatted_prompt;
+
+    #[test]
+    fn splits_qwen_prompt_for_native_chat_template() {
+        let prompt = "<|im_start|>system\nFollow instructions.<|im_end|>\n<|im_start|>user\nClean this up.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n";
+        assert_eq!(
+            split_qwen_formatted_prompt(prompt),
+            Some(("Follow instructions.", "Clean this up."))
+        );
+    }
+
+    #[test]
+    fn rejects_unformatted_prompt() {
+        assert_eq!(split_qwen_formatted_prompt("plain text"), None);
+    }
+
+    #[test]
+    fn splits_user_only_prompt() {
+        let prompt = "<|im_start|>user\nClean this up.<|im_end|>\n<|im_start|>assistant\n";
+        assert_eq!(
+            split_qwen_formatted_prompt(prompt),
+            Some(("", "Clean this up."))
+        );
     }
 }

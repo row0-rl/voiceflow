@@ -606,6 +606,7 @@ pub unsafe extern "C" fn voiceflow_model_info(index: usize) -> ModelInfo {
         .unwrap_or(false);
 
     let id_str = match model {
+        LlmModel::Ministral3_3B => "ministral-3-3b",
         LlmModel::Qwen3_5_0_8B => "qwen3.5-0.8b",
         LlmModel::Qwen3_5_2B => "qwen3.5-2b",
         LlmModel::Qwen3_5_4B => "qwen3.5-4b",
@@ -658,6 +659,7 @@ pub extern "C" fn voiceflow_current_model() -> *mut c_char {
 
     let config = Config::load(None).unwrap_or_default();
     let id_str = match config.llm_model {
+        LlmModel::Ministral3_3B => "ministral-3-3b",
         LlmModel::Qwen3_5_0_8B => "qwen3.5-0.8b",
         LlmModel::Qwen3_5_2B => "qwen3.5-2b",
         LlmModel::Qwen3_5_4B => "qwen3.5-4b",
@@ -687,6 +689,7 @@ pub unsafe extern "C" fn voiceflow_set_model(model_id: *const c_char) -> bool {
     };
 
     let model = match id_str {
+        "ministral-3-3b" => LlmModel::Ministral3_3B,
         "qwen3.5-0.8b" => LlmModel::Qwen3_5_0_8B,
         "qwen3.5-2b" => LlmModel::Qwen3_5_2B,
         "qwen3.5-4b" => LlmModel::Qwen3_5_4B,
@@ -718,6 +721,7 @@ pub unsafe extern "C" fn voiceflow_model_download_url(model_id: *const c_char) -
     };
 
     let model = match id_str {
+        "ministral-3-3b" => LlmModel::Ministral3_3B,
         "qwen3.5-0.8b" => LlmModel::Qwen3_5_0_8B,
         "qwen3.5-2b" => LlmModel::Qwen3_5_2B,
         "qwen3.5-4b" => LlmModel::Qwen3_5_4B,

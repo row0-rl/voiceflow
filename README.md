@@ -24,7 +24,7 @@
 - **Push-to-talk** &mdash; Hold `⌥ Space` to record, release to transcribe and paste
 - **100% local, Apple Silicon native** &mdash; Two on-device models, no cloud, no telemetry
 - **Parakeet TDT 0.6B v2** &mdash; NVIDIA's MLX-accelerated STT, ~1.7% WER on LibriSpeech test-clean (≈10× more accurate than the previous Moonshine default on conversational dictation)
-- **Qwen3.5 2B Q4_K_M** &mdash; compact language model for context-aware formatting, served by a local `llama-server` VoiceFlow auto-launches
+- **Qwen3.5 4B Q4_K_M** &mdash; compact language model for context-aware formatting, served by a local `llama-server` VoiceFlow auto-launches
 - **Personas** &mdash; Reusable LLM context fragments (Software Engineer, Professional Email, Casual Chat, Technical Writing) that get injected into the formatting prompt based on what app you're in
 - **Per-app + per-website context** &mdash; VoiceFlow auto-maps your installed apps to personas, and detects the active browser tab's URL to apply site-specific rules (`github.com` → Software Engineer, `mail.google.com` → Professional Email, etc.)
 - **Intent-aware formatting** &mdash; Optional formatting level that lets the LLM fix obvious STT mishears using sentence-level coherence (e.g. "use cube cuttle to deploy" → "use kubectl to deploy" when context indicates engineering work)
@@ -58,7 +58,7 @@ VoiceFlow runs two locally-hosted services as children of the macOS app:
                 ▼                                          ▼
    ┌────────────────────────┐                  ┌────────────────────────────┐
    │ Parakeet daemon (Py)   │                  │  llama-server (PrismML)    │
-   │ parakeet-mlx           │                  │  Qwen3.5 2B Q4_K_M, 16k    │
+   │ parakeet-mlx           │                  │  Qwen3.5 4B Q4_K_M, 16k    │
    │ Unix socket, length-   │                  │  127.0.0.1:8080            │
    │ prefixed JSON          │                  │  /v1/completions (SSE)     │
    └───────────┬────────────┘                  └────────────┬───────────────┘
@@ -172,16 +172,17 @@ VoiceFlow ships with two models. Both are downloaded by **Setup** in the onboard
 
 ### LLM (formatting)
 
-**Qwen3.5 2B Q4_K_M** &mdash; the tested 2B Qwen3.5 formatter quantized to Q4_K_M.
+**Qwen3.5 4B Q4_K_M** &mdash; the higher-accuracy dictation formatter quantized to Q4_K_M.
 
 | Spec | Value |
 |------|-------|
-| Parameters | 1.88 B |
+| Parameters | 4 B |
 | Quantization | Q4_K_M |
-| File size | ~1.28 GB |
+| File size | ~2.74 GB |
 | Runtime | Bundled `llama-server` |
 | Context | 16 384 tokens (configurable in `LlamaServerManager`) |
-| HF repo | [`unsloth/Qwen3.5-2B-GGUF`](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF) |
+| HF repo | [`unsloth/Qwen3.5-4B-GGUF`](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF) |
+| License | Apache 2.0 |
 
 VoiceFlow auto-spawns `llama-server` on app launch with `-c 16384 -ngl 99` pointed at the GGUF file, and shuts it down on app exit. To bypass autostart (e.g. you want to run your own), set `VOICEFLOW_LLAMA_SERVER_AUTOSTART=0`.
 
@@ -336,7 +337,7 @@ Day-to-day, you shouldn't need to edit this — the UI covers the common setting
 | `VOICEFLOW_USE_PARAKEET=1` | Use Parakeet for STT (default in shipping builds) |
 | `VOICEFLOW_LLM_BACKEND=openai_server` | Use the local llama-server for LLM |
 | `VOICEFLOW_LLM_SERVER_ENDPOINT=http://127.0.0.1:8080` | LLM server URL |
-| `VOICEFLOW_LLM_SERVER_MODEL=Qwen3.5-2B-Q4_K_M.gguf` | Model name to send in requests |
+| `VOICEFLOW_LLM_SERVER_MODEL=Qwen3.5-4B-Q4_K_M.gguf` | Model name to send in requests |
 | `VOICEFLOW_LLAMA_SERVER=/path/to/llama-server` | Override llama-server binary path |
 | `VOICEFLOW_LLAMA_SERVER_AUTOSTART=0` | Disable VoiceFlow's auto-spawn (run your own) |
 | `VOICEFLOW_PYTHON=/path/to/python3` | Override Python interpreter for daemons |
@@ -346,7 +347,7 @@ Day-to-day, you shouldn't need to edit this — the UI covers the common setting
 | Path | Contents |
 |------|----------|
 | `~/Library/Application Support/com.era-laboratories.voiceflow/config.toml` | Configuration |
-| `~/Library/Application Support/com.era-laboratories.voiceflow/models/Qwen3.5-2B-Q4_K_M.gguf` | Qwen3.5 weights |
+| `~/Library/Application Support/com.era-laboratories.voiceflow/models/Qwen3.5-4B-Q4_K_M.gguf` | Qwen3.5 weights |
 | `~/.cache/huggingface/hub/models--mlx-community--parakeet-tdt-0.6b-v2/` | Parakeet weights (HF cache) |
 | `/tmp/voiceflow_parakeet_daemon.{log,pid,sock}` | Parakeet daemon lifecycle |
 | `/tmp/llama_server_bonsai.log` | llama-server log |

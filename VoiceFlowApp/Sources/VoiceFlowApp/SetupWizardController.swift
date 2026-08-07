@@ -12,9 +12,13 @@ final class SetupWizardController {
     private var onComplete: (() -> Void)?
 
     static let setupCompleteKey = "voiceflow.setupWizardCompleted"
+    private static let formatterModelKey = "voiceflow.formatterModelVersion"
+    private static let formatterModelVersion = "qwen3.5-4b"
 
     static var isSetupComplete: Bool {
         UserDefaults.standard.bool(forKey: setupCompleteKey)
+            && UserDefaults.standard.string(forKey: formatterModelKey) == formatterModelVersion
+            && FileManager.default.fileExists(atPath: SetupHelper.bonsaiPath.path)
     }
 
     func show(onComplete: @escaping () -> Void) {
@@ -53,6 +57,7 @@ final class SetupWizardController {
 
     private func completeSetup() {
         UserDefaults.standard.set(true, forKey: Self.setupCompleteKey)
+        UserDefaults.standard.set(Self.formatterModelVersion, forKey: Self.formatterModelKey)
         window?.close()
         window = nil
 

@@ -1,4 +1,5 @@
 import Foundation
+import VoiceFlowFFI
 
 /// Tracks download bytes-per-second over a recent time window so we can
 /// estimate time-remaining without showing a wildly-jittery number. We
@@ -38,11 +39,11 @@ private final class DownloadRateTracker {
 }
 
 /// Downloads and verifies the two models VoiceFlow ships with: Parakeet TDT 0.6B v2
-/// (STT) and Bonsai-8B Q1_0 (LLM). Centralizes the install logic so both the
+/// (STT) and Qwen3.5 4B (LLM). Centralizes the install logic so both the
 /// onboarding wizard and the Models settings page can share the same code path.
 ///
 /// Parakeet is downloaded by the Python daemon on first `load_model` call (via
-/// parakeet-mlx → Hugging Face Hub). Bonsai is a single GGUF file we fetch
+/// parakeet-mlx → Hugging Face Hub). The formatter is a single GGUF file we fetch
 /// directly via URLSession into the VoiceFlow models directory.
 /// SetupHelper is intentionally not @MainActor: SwiftUI views' implicit init runs
 /// off the main actor in Swift 6, and an `@StateObject` that constructs a MainActor
@@ -118,10 +119,10 @@ final class SetupHelper: ObservableObject {
 
     // MARK: - Paths
 
-    static let bonsaiFilename = "Qwen3.5-2B-Q4_K_M.gguf"
-    static let bonsaiURL = URL(string: "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-Q4_K_M.gguf")!
+    static let bonsaiFilename = "Qwen3.5-4B-Q4_K_M.gguf"
+    static let bonsaiURL = URL(string: "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_K_M.gguf")!
     /// Approximate size used purely for the UI rundown.
-    static let bonsaiApproxBytes: Int64 = 1_280_835_840  // ~1.28 GB
+    static let bonsaiApproxBytes: Int64 = 2_740_937_888  // ~2.74 GB
     /// Approximate Parakeet bf16 weight size on Hugging Face cache.
     static let parakeetApproxBytes: Int64 = 1_200_000_000  // ~1.2 GB
     static var totalApproxBytes: Int64 { bonsaiApproxBytes + parakeetApproxBytes }
@@ -167,6 +168,7 @@ final class SetupHelper: ObservableObject {
             }
             await loadParakeet()
             refreshInstallState()
+            _ = "qwen3.5-4b".withCString { voiceflow_set_model($0) }
             phase = .complete
         } catch {
             phase = .failed(error.localizedDescription)

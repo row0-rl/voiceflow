@@ -43,7 +43,7 @@ else
     echo "Step 0: Using cached ONNX Runtime $ONNX_VERSION"
 fi
 
-# Step 0b: Download bundled llama-server (PrismML fork, required for Bonsai Q1_0)
+# Step 0b: Download bundled llama-server
 if [ ! -x "$LLAMA_SERVER_DIR/bin/llama-server" ]; then
     echo "Step 0b: Downloading llama-server ($LLAMA_SERVER_SHA)..."
     mkdir -p "$LLAMA_SERVER_DIR"
@@ -113,7 +113,7 @@ cp "$PROJECT_ROOT/target/release/libvoiceflow_ffi.dylib" "$APP_BUNDLE/Contents/F
 # Copy ONNX Runtime library (required for Moonshine STT)
 cp "$ONNX_DYLIB" "$APP_BUNDLE/Contents/Frameworks/libonnxruntime.dylib"
 
-# Copy PrismML llama-server binary + its dylibs (Bonsai serving)
+# Copy llama-server binary + its dylibs (local formatter serving)
 cp "$LLAMA_SERVER_DIR/bin/llama-server" "$APP_BUNDLE/Contents/MacOS/llama-server"
 # cp -a preserves the versioned/symlink layout the dylibs need at runtime.
 cp -a "$LLAMA_SERVER_DIR/lib/"lib*.dylib "$APP_BUNDLE/Contents/Frameworks/"

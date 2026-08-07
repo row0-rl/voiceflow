@@ -2255,7 +2255,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             ("VOICEFLOW_STT_ENGINE", "qwen3_asr"),
             ("VOICEFLOW_LLM_BACKEND", "openai_server"),
             ("VOICEFLOW_LLM_SERVER_ENDPOINT", "http://127.0.0.1:8080"),
-            ("VOICEFLOW_LLM_SERVER_MODEL", "Qwen3.5-2B-Q4_K_M.gguf"),
+            ("VOICEFLOW_LLM_SERVER_MODEL", "Qwen3.5-4B-Q4_K_M.gguf"),
+            ("VOICEFLOW_LLM_TEMPERATURE", "0.1"),
         ]
         for (key, value) in defaults {
             // setenv(_, _, 0) only writes if the variable is unset.
@@ -5006,7 +5007,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         """
 
         let body: [String: Any] = [
-            "model": "Qwen3.5-2B-Q4_K_M.gguf",
+            "model": "Qwen3.5-4B-Q4_K_M.gguf",
             "messages": [
                 ["role": "system", "content": systemPrompt],
                 ["role": "user", "content": userMessage],
@@ -8715,6 +8716,7 @@ class ModelManager: ObservableObject {
 
     // Available models - filenames must match Rust config exactly
     private static let availableModels: [(id: String, name: String, filename: String, size: Float, repo: String, mmprojFilename: String?, mmprojHfFilename: String?, mmprojSize: Float)] = [
+        ("ministral-3-3b", "Ministral 3 3B", "Ministral-3-3B-Instruct-2512-Q4_K_M.gguf", 2.15, "mistralai/Ministral-3-3B-Instruct-2512-GGUF", nil, nil, 0),
         ("qwen3.5-0.8b", "Qwen3.5 0.8B", "Qwen3.5-0.8B-Q4_K_M.gguf", 0.53, "unsloth/Qwen3.5-0.8B-GGUF", "mmproj-Qwen3.5-0.8B-F16.gguf", "mmproj-F16.gguf", 0.2),
         ("qwen3.5-2b", "Qwen3.5 2B", "Qwen3.5-2B-Q4_K_M.gguf", 1.28, "unsloth/Qwen3.5-2B-GGUF", "mmproj-Qwen3.5-2B-F16.gguf", "mmproj-F16.gguf", 0.65),
         ("qwen3.5-4b", "Qwen3.5 4B", "Qwen3.5-4B-Q4_K_M.gguf", 2.74, "unsloth/Qwen3.5-4B-GGUF", "mmproj-Qwen3.5-4B-F16.gguf", "mmproj-F16.gguf", 0.65),
@@ -9090,6 +9092,8 @@ class ModelManager: ObservableObject {
             voiceflow_free_string(ptr)
             // Map Rust kebab-case IDs to our display IDs
             switch modelStr {
+            case "ministral-3-3b", "ministral3-3-b":
+                currentModelId = "ministral-3-3b"
             case "qwen3.5-0.8b", "qwen3-5-0-8-b":
                 currentModelId = "qwen3.5-0.8b"
             case "qwen3.5-2b", "qwen3-5-2-b":
@@ -9097,10 +9101,10 @@ class ModelManager: ObservableObject {
             case "qwen3.5-4b", "qwen3-5-4-b":
                 currentModelId = "qwen3.5-4b"
             default:
-                currentModelId = "qwen3.5-0.8b"
+                currentModelId = "qwen3.5-4b"
             }
         } else {
-            currentModelId = "qwen3.5-0.8b" // Default
+            currentModelId = "qwen3.5-4b" // Default
         }
     }
 
@@ -9365,7 +9369,7 @@ struct ModelSettingsView: View {
                         icon: "brain",
                         title: "Language model",
                         subtitle: "Formats and punctuates your dictation on-device",
-                        size: fileSizeText(SetupHelper.bonsaiPath, fallback: "~1.3 GB"),
+                        size: fileSizeText(SetupHelper.bonsaiPath, fallback: "~2.7 GB"),
                         installed: setup.bonsaiInstalled,
                         location: SetupHelper.bonsaiPath.path
                     )

@@ -278,10 +278,13 @@ impl Default for LlmServerConfig {
     }
 }
 
-/// Supported LLM models — Qwen3.5 natively multimodal (text + vision via mmproj)
+/// Supported LLM models.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "kebab-case")]
 pub enum LlmModel {
+    /// Ministral 3 3B Instruct 2512 - default low-latency formatter (Apache 2.0)
+    #[serde(rename = "ministral-3-3b")]
+    Ministral3_3B,
     /// Qwen3.5 0.8B - Smallest, fastest (Apache 2.0)
     Qwen3_5_0_8B,
     /// Qwen3.5 2B - Balanced quality/speed (Apache 2.0)
@@ -307,6 +310,7 @@ impl LlmModel {
     /// For mistral.rs models (Gemma 4), returns the HF model ID instead (no GGUF file)
     pub fn filename(&self) -> &str {
         match self {
+            Self::Ministral3_3B => "Ministral-3-3B-Instruct-2512-Q4_K_M.gguf",
             Self::Qwen3_5_0_8B => "Qwen3.5-0.8B-Q4_K_M.gguf",
             Self::Qwen3_5_2B => "Qwen3.5-2B-Q4_K_M.gguf",
             Self::Qwen3_5_4B => "Qwen3.5-4B-Q4_K_M.gguf",
@@ -329,6 +333,7 @@ impl LlmModel {
     /// Get the Hugging Face repo for this model
     pub fn hf_repo(&self) -> Option<&str> {
         match self {
+            Self::Ministral3_3B => Some("mistralai/Ministral-3-3B-Instruct-2512-GGUF"),
             Self::Qwen3_5_0_8B => Some("unsloth/Qwen3.5-0.8B-GGUF"),
             Self::Qwen3_5_2B => Some("unsloth/Qwen3.5-2B-GGUF"),
             Self::Qwen3_5_4B => Some("unsloth/Qwen3.5-4B-GGUF"),
@@ -341,6 +346,7 @@ impl LlmModel {
     /// Get display name
     pub fn display_name(&self) -> &str {
         match self {
+            Self::Ministral3_3B => "Ministral 3 3B",
             Self::Qwen3_5_0_8B => "Qwen3.5 0.8B",
             Self::Qwen3_5_2B => "Qwen3.5 2B",
             Self::Qwen3_5_4B => "Qwen3.5 4B",
@@ -353,6 +359,7 @@ impl LlmModel {
     /// Get estimated model size in GB (Q4_K_M quantization for GGUF, ISQ4 for mistral.rs)
     pub fn size_gb(&self) -> f32 {
         match self {
+            Self::Ministral3_3B => 2.15,
             Self::Qwen3_5_0_8B => 0.53,
             Self::Qwen3_5_2B => 1.28,
             Self::Qwen3_5_4B => 2.74,
@@ -384,7 +391,7 @@ impl LlmModel {
             Self::Qwen3_5_0_8B => Some("mmproj-Qwen3.5-0.8B-F16.gguf"),
             Self::Qwen3_5_2B => Some("mmproj-Qwen3.5-2B-F16.gguf"),
             Self::Qwen3_5_4B => Some("mmproj-Qwen3.5-4B-F16.gguf"),
-            Self::Gemma4E2B | Self::Gemma4E4B | Self::Custom(_) => None,
+            Self::Ministral3_3B | Self::Gemma4E2B | Self::Gemma4E4B | Self::Custom(_) => None,
         }
     }
 
@@ -392,7 +399,7 @@ impl LlmModel {
     pub fn mmproj_hf_filename(&self) -> Option<&str> {
         match self {
             Self::Qwen3_5_0_8B | Self::Qwen3_5_2B | Self::Qwen3_5_4B => Some("mmproj-F16.gguf"),
-            Self::Gemma4E2B | Self::Gemma4E4B | Self::Custom(_) => None,
+            Self::Ministral3_3B | Self::Gemma4E2B | Self::Gemma4E4B | Self::Custom(_) => None,
         }
     }
 
@@ -402,7 +409,7 @@ impl LlmModel {
             Self::Qwen3_5_0_8B => 0.2,
             Self::Qwen3_5_2B => 0.65,
             Self::Qwen3_5_4B => 0.65,
-            Self::Gemma4E2B | Self::Gemma4E4B | Self::Custom(_) => 0.0,
+            Self::Ministral3_3B | Self::Gemma4E2B | Self::Gemma4E4B | Self::Custom(_) => 0.0,
         }
     }
 
@@ -422,6 +429,7 @@ impl LlmModel {
     /// Get all available models (excluding Custom)
     pub fn all_models() -> Vec<LlmModel> {
         vec![
+            Self::Ministral3_3B,
             Self::Qwen3_5_0_8B,
             Self::Qwen3_5_2B,
             Self::Qwen3_5_4B,
@@ -433,6 +441,7 @@ impl LlmModel {
     /// Get benchmark-recommended models for dictation formatting
     pub fn benchmark_models() -> Vec<LlmModel> {
         vec![
+            Self::Ministral3_3B,
             Self::Qwen3_5_0_8B,
             Self::Qwen3_5_2B,
             Self::Qwen3_5_4B,
@@ -560,7 +569,8 @@ impl Default for LlmOptions {
     fn default() -> Self {
         Self {
             max_tokens: 512,
-            temperature: 0.3,
+            // Low temperature keeps dictation cleanup conservative and repeatable.
+            temperature: 0.1,
             top_p: 0.9,
             n_gpu_layers: -1, // All layers on GPU (mistral.rs handles this automatically)
             enable_thinking: false, // Fast inference, no chain-of-thought

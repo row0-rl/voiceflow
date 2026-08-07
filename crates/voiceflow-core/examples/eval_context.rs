@@ -797,6 +797,7 @@ fn parse_model_arg() -> Option<String> {
 /// Get the list of models to test
 fn get_models_to_test(filter: Option<&str>) -> Vec<LlmModel> {
     let all_models = vec![
+        LlmModel::Ministral3_3B,
         LlmModel::Qwen3_5_0_8B,
         LlmModel::Qwen3_5_2B,
         LlmModel::Qwen3_5_4B,
@@ -804,18 +805,19 @@ fn get_models_to_test(filter: Option<&str>) -> Vec<LlmModel> {
 
     if let Some(name) = filter {
         match name.to_lowercase().as_str() {
+            "ministral_3_3b" | "ministral-3-3b" => vec![LlmModel::Ministral3_3B],
             "qwen3.5_0_8b" | "qwen3.5_0.8b" | "qwen3.5-0.8b" => vec![LlmModel::Qwen3_5_0_8B],
             "qwen3.5_2b" | "qwen3.5-2b" => vec![LlmModel::Qwen3_5_2B],
             "qwen3.5_4b" | "qwen3.5-4b" => vec![LlmModel::Qwen3_5_4B],
             "all" => all_models,
             _ => {
-                eprintln!("Unknown model: {}. Valid: qwen3.5-0.8b, qwen3.5-2b, qwen3.5-4b, all", name);
+                eprintln!("Unknown model: {}. Valid: ministral-3-3b, qwen3.5-0.8b, qwen3.5-2b, qwen3.5-4b, all", name);
                 std::process::exit(1);
             }
         }
     } else {
         // Default: just the current model
-        vec![LlmModel::Qwen3_5_0_8B]
+        vec![LlmModel::Qwen3_5_4B]
     }
 }
 

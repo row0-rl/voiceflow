@@ -1,6 +1,6 @@
 import Foundation
 
-/// Manages the lifecycle of a local llama-server serving Qwen3.5 2B.
+/// Manages the lifecycle of a local llama-server serving Qwen3.5 4B.
 /// Spawns on app launch with VoiceFlow's chosen flags, monitors liveness, restarts
 /// if it dies, and shuts down cleanly on app termination.
 ///
@@ -84,7 +84,7 @@ final class LlamaServerManager: ObservableObject {
         }
 
         guard FileManager.default.fileExists(atPath: bonsaiPath.path) else {
-            lastError = "Qwen3.5 GGUF not found at \(bonsaiPath.path). Run Setup first."
+            lastError = "Qwen3.5 4B GGUF not found at \(bonsaiPath.path). Run Setup first."
             state = .crashed(lastError!)
             return
         }
@@ -178,7 +178,7 @@ final class LlamaServerManager: ObservableObject {
             // applicationWillTerminate: the parent app exits before the
             // global queue gets to the +2s block, the dispatch is dropped,
             // the child reparents to launchd, and the user is left with an
-            // orphan llama-server holding ~1.1GB of Bonsai weights resident.
+            // orphan llama-server holding the formatter weights resident.
             let deadline = Date().addingTimeInterval(2.0)
             while p.isRunning && Date() < deadline {
                 Thread.sleep(forTimeInterval: 0.05)
